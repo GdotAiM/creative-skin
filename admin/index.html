@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#080605">
+<meta name="referrer" content="no-referrer">
+<title>Creative Skin · Admin</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="../" aria-label="Back to the Creative Skin website"><b>CREATIVE SKIN</b><small>Admin</small></a>
+  <button type="button" id="signout" class="ghost" hidden>Sign out</button>
+</header>
+
+<main id="main">
+  <p id="status" class="status" role="status" aria-live="polite" hidden></p>
+
+  <section id="v-loading" class="card"><p class="muted">Loading…</p></section>
+
+  <section id="v-login" class="card" hidden aria-labelledby="login-h">
+    <p class="eye">Owner sign-in</p>
+    <h1 id="login-h">Post new work</h1>
+    <p class="muted">Enter your email and we'll send you a sign-in link. Tap the link on this phone and you're in. No password needed.</p>
+    <form id="login-form" novalidate>
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required placeholder="you@example.com">
+      <button class="gold" type="submit" id="login-btn">Email me a sign-in link</button>
+    </form>
+  </section>
+
+  <section id="v-sent" class="card" hidden>
+    <p class="eye">Check your email</p>
+    <h1>Link sent</h1>
+    <p class="muted">We sent a sign-in link to <b id="sent-to"></b>. Open it on this phone. It can take a minute, and check spam if you don't see it.</p>
+    <button type="button" class="ghost" id="sent-back">Use a different email</button>
+  </section>
+
+  <section id="v-denied" class="card" hidden>
+    <p class="eye">Not authorised</p>
+    <h1>Not authorised</h1>
+    <p class="muted">You're signed in as <b id="denied-email"></b>, but this email isn't allowed to post work. If that's a mistake, ask Hilda to add you.</p>
+    <button type="button" class="ghost" id="denied-out">Sign out</button>
+  </section>
+
+  <div id="v-app" hidden>
+    <section class="card" aria-labelledby="new-h">
+      <p class="eye">New</p>
+      <h1 id="new-h">Post new work</h1>
+      <form id="post-form" novalidate>
+        <label for="photo" class="pick" id="pick">
+          <span class="pick-empty" id="pick-empty"><i aria-hidden="true">+</i>Choose a photo<small>from your gallery or take one now</small></span>
+          <img id="preview" alt="Preview of the chosen photo" hidden>
+        </label>
+        <input id="photo" name="photo" type="file" accept="image/*" class="sr">
+        <p class="muted small" id="photo-info" hidden></p>
+
+        <label for="style">Style</label>
+        <select id="style" name="style" required>
+          <option value="">Choose a style…</option>
+          <option value="realism">Black &amp; grey realism</option>
+          <option value="portrait">Portrait</option>
+          <option value="memorial">Memorial &amp; dates</option>
+          <option value="floral">Floral &amp; fine-line</option>
+          <option value="lettering">Lettering</option>
+          <option value="anime">Anime</option>
+        </select>
+
+        <label for="caption">Caption <span class="opt">(optional)</span></label>
+        <input id="caption" name="caption" type="text" maxlength="120" autocomplete="off" placeholder="e.g. Lion and roses">
+
+        <label for="placement">Placement <span class="opt">(optional)</span></label>
+        <input id="placement" name="placement" type="text" maxlength="60" autocomplete="off" placeholder="e.g. forearm, calf, upper back">
+
+        <p class="muted small">Only post photos your client has agreed to share.</p>
+        <button class="gold" type="submit" id="post-btn">Post</button>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="list-h">
+      <p class="eye">Gallery</p>
+      <h2 id="list-h">Your work <span class="count" id="list-count"></span></h2>
+      <p class="muted small">Newest posts go to the top. Use the arrows to change the order. Hidden pieces stay saved but don't show on the website.</p>
+      <ul id="works" class="works"></ul>
+      <p id="empty" class="muted" hidden>No work yet. Post your first piece above.</p>
+    </section>
+  </div>
+</main>
+
+<script src="vendor/supabase-js-2.120.0.umd.js"></script>
+<script src="../supabase-config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

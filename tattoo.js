@@ -27,16 +27,42 @@
   } else rv.forEach(el => el.classList.add('in'));
 
   // ---------- gallery filter ----------
-  const items = $$('.gi'), btns = $$('#filters .f'), count = $('#count');
+  let items = $$('.gi'), curFilter = 'all'; const btns = $$('#filters .f'), count = $('#count');
   const NAMES = { all: 'all styles', realism: 'black & grey realism', portrait: 'portrait', memorial: 'memorial & dates', floral: 'floral & fine-line', lettering: 'lettering', anime: 'anime' };
   function filter(f, scroll) {
-    let n = 0;
+    curFilter = f; let n = 0;
     items.forEach(li => { const show = f === 'all' || li.dataset.cats.split(' ').includes(f); li.hidden = !show; if (show) n++; });
     btns.forEach(b => { const on = b.dataset.f === f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     count.textContent = `Showing ${n} of ${items.length} pieces (${NAMES[f]})`;
     if (scroll) $('#work').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
   }
   btns.forEach(b => b.addEventListener('click', () => filter(b.dataset.f)));
+  // ---------- live gallery from Supabase (falls back to the static list in the HTML if anything fails) ----------
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  (async function loadWorks() {
+    const C = window.CS_SUPABASE; if (!C || !('fetch' in window)) return;
+    try {
+      const ctl = 'AbortController' in window ? new AbortController() : null, to = setTimeout(() => ctl && ctl.abort(), 6000);
+      const r = await fetch(`${C.url}/rest/v1/works?select=image_path,caption,style,also_styles,placement,alt_text,width,height&published=eq.true&order=sort_order.asc,created_at.desc`,
+        { headers: { apikey: C.key }, signal: ctl ? ctl.signal : undefined });
+      clearTimeout(to);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const rows = await r.json();
+      if (!Array.isArray(rows) || !rows.length) throw new Error('no rows');
+      const KEYS = Object.keys(NAMES);
+      const html = rows.filter(w => w && w.image_path && KEYS.includes(w.style)).map(w => {
+        const cats = [w.style, ...(w.also_styles || [])].filter(k => KEYS.includes(k));
+        const cap = [w.caption || NAMES[w.style].replace(/^./, c => c.toUpperCase()), w.placement].filter(Boolean).join(' \u00b7 ');
+        const src = `${C.url}/storage/v1/object/public/${C.bucket}/${w.image_path.split('/').map(encodeURIComponent).join('/')}`;
+        const dim = w.width && w.height ? ` width="${+w.width}" height="${+w.height}"` : '';
+        const alt = w.alt_text || `Tattoo by Creative Skin: ${cap}`;
+        return `<li class="gi" data-cats="${esc(cats.join(' '))}"><button type="button" class="gb" data-cap="${esc(cap)}" aria-label="View larger: ${esc(cap)}"><img src="${esc(src)}"${dim} loading="lazy" decoding="async" alt="${esc(alt)}"><span class="gc">${esc(cap)}</span></button></li>`;
+      }).join('');
+      if (!html) throw new Error('nothing renderable');
+      $('#gal').innerHTML = html; items = $$('.gi'); filter(curFilter);
+    } catch (e) { /* keep the static gallery */ }
+  })();
+
   $$('[data-filter]').forEach(b => b.addEventListener('click', () => filter(b.dataset.filter, true)));
   filter('all');
 
